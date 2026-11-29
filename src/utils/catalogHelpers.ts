@@ -1,5 +1,4 @@
 import type { FilterState, Movie, UserReview, UserTrackedItem } from '../types.ts';
-import { DEFAULT_MOVIE_COLLECTION } from './movieCollections.ts';
 import { isNigerianMovie } from './nigerianMovieValidator.ts';
 import { sanitizeAndTagMovie } from './sanitizeAndTagMovie.ts';
 import { sanitizeAndAlignMovieMetadata } from './validation.ts';
@@ -94,17 +93,6 @@ export function applyCollectionFilterUpdate(prev: FilterState, collId: string): 
       sortBy: 'rating',
     };
   }
-  if (collId === 'community') {
-    return {
-      ...prev,
-      selectedGenre: 'All',
-      selectedEra: 'All',
-      selectedLanguage: 'All',
-      selectedPlatform: 'All',
-      watchlistOnly: false,
-      sortBy: 'year_desc',
-    };
-  }
   return prev;
 }
 
@@ -131,18 +119,6 @@ export function filterAndSortCatalogMovies(
 ): Movie[] {
   return movies
     .filter((movie) => {
-      // "All" is intentionally not gated by collection tags or TMDb metadata:
-      // every entry here came from the custom_movies Firestore snapshot.
-      const selectedCollection = activeCollection.trim().toLowerCase();
-      const allTitlesSelected =
-        selectedCollection === 'all' ||
-        selectedCollection === DEFAULT_MOVIE_COLLECTION.toLowerCase();
-
-      // Community filter
-      if (!allTitlesSelected && activeCollection === 'community' && !movie.isUserAdded) {
-        return false;
-      }
-
       // Watchlist filter
       if (filterState.watchlistOnly && !watchlistIds.includes(movie.id)) {
         return false;

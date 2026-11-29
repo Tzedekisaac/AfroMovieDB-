@@ -364,12 +364,7 @@ export default function App() {
                 { id: 'box-office', label: '₦1B+ Box Office Kings', icon: Flame },
                 { id: 'epics', label: 'Yoruba & Igbo Epics', icon: Award },
                 { id: 'golden-era', label: '90s VHS Nostalgia Classics', icon: Clapperboard },
-                { id: 'crime-heist', label: 'Lagos Crime & Thrillers', icon: Sparkles },
-                { 
-                  id: 'community', 
-                  label: `Added Movies (${movies.filter(m => m.isUserAdded).length})`, 
-                  icon: Plus 
-                }
+                { id: 'crime-heist', label: 'Lagos Crime & Thrillers', icon: Sparkles }
               ].map(item => {
                 const Icon = item.icon;
                 const isActive = activeCollection === item.id;

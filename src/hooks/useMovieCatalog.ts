@@ -485,6 +485,7 @@ export function useMovieCatalog(options: UseMovieCatalogOptions = {}): UseMovieC
   }, []);
 
   const resetFilters = useCallback(() => {
+    setActiveCollection('all');
     setFilterState(INITIAL_FILTER_STATE);
   }, []);
 

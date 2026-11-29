@@ -112,9 +112,6 @@ test('2. applyCollectionFilterUpdate configures all curated collections identica
   const crime = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'crime-heist');
   assert.strictEqual(crime.selectedGenre, 'Crime & Thriller');
 
-  const community = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'community');
-  assert.strictEqual(community.sortBy, 'year_desc');
-
   const all = applyCollectionFilterUpdate(goldenEra, 'all');
   assert.deepStrictEqual(all, INITIAL_FILTER_STATE);
 });
@@ -132,11 +129,14 @@ test('3. filterAndSortCatalogMovies supports era, language, collection, watchlis
   });
   assert.deepStrictEqual(languageMatches.map((m) => m.id), ['saworoide', 'figurine']);
 
-  const communityMatches = filterAndSortCatalogMovies(SAMPLE_CATALOG, {
-    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'community'),
-    activeCollection: 'community',
+  const allUnifiedMatches = filterAndSortCatalogMovies(SAMPLE_CATALOG, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'all'),
+    activeCollection: 'all',
   });
-  assert.deepStrictEqual(communityMatches.map((m) => m.id), ['black-book']);
+  assert.deepStrictEqual(
+    allUnifiedMatches.map((m) => m.id),
+    ['saworoide', 'judah', 'figurine', 'black-book']
+  );
 
   const watchlistMatches = filterAndSortCatalogMovies(SAMPLE_CATALOG, {
     filterState: { ...INITIAL_FILTER_STATE, watchlistOnly: true },
