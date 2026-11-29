@@ -16,7 +16,8 @@ import { Footer } from './components/Footer';
 import { AppModals } from './components/AppModals';
 import {
   Sparkles, Flame, Award, Film,
-  Clapperboard, Plus, RefreshCw, CheckCircle2, ChevronDown, ArrowUp
+  Clapperboard, Plus, RefreshCw, CheckCircle2, ChevronDown, ArrowUp,
+  Crown, Gem, History, ScrollText
 } from 'lucide-react';
 
 export default function App() {
@@ -362,7 +363,11 @@ export default function App() {
               {[
                 { id: 'all', label: 'All Nigerian Titles', icon: Film },
                 { id: 'box-office', label: '₦1B+ Box Office Kings', icon: Flame },
-                { id: 'epics', label: 'Yoruba & Igbo Epics', icon: Award },
+                { id: 'yoruba-heritage', label: 'Yoruba Heritage Legends', icon: Crown },
+                { id: 'igbo-screen', label: 'Igbo Screen Gold', icon: Award },
+                { id: 'kannywood-gems', label: 'Kannywood Gems', icon: Gem },
+                { id: 'golden-era-2000s', label: 'Golden Era (2000–2012)', icon: History },
+                { id: 'folklore-mythology', label: 'Nigerian Folklore & Mythology', icon: ScrollText },
                 { id: 'golden-era', label: '90s VHS Nostalgia Classics', icon: Clapperboard },
                 { id: 'crime-heist', label: 'Lagos Crime & Thrillers', icon: Sparkles }
               ].map(item => {

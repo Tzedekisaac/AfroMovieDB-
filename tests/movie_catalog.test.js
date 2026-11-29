@@ -101,9 +101,26 @@ test('2. applyCollectionFilterUpdate configures all curated collections identica
   assert.strictEqual(boxOffice.sortBy, 'box_office');
   assert.strictEqual(boxOffice.selectedGenre, 'All');
 
-  const epics = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'epics');
-  assert.strictEqual(epics.selectedGenre, 'Epic & Folklore');
-  assert.strictEqual(epics.sortBy, 'rating');
+  const yoruba = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'yoruba-heritage');
+  assert.strictEqual(yoruba.selectedGenre, 'All');
+  assert.strictEqual(yoruba.selectedLanguage, 'All');
+  assert.strictEqual(yoruba.sortBy, 'rating');
+
+  const igbo = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'igbo-screen');
+  assert.strictEqual(igbo.selectedGenre, 'All');
+  assert.strictEqual(igbo.sortBy, 'rating');
+
+  const kannywood = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'kannywood-gems');
+  assert.strictEqual(kannywood.selectedGenre, 'All');
+  assert.strictEqual(kannywood.sortBy, 'rating');
+
+  const golden2000s = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'golden-era-2000s');
+  assert.strictEqual(golden2000s.selectedEra, 'All');
+  assert.strictEqual(golden2000s.sortBy, 'year_asc');
+
+  const folklore = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'folklore-mythology');
+  assert.strictEqual(folklore.selectedGenre, 'All');
+  assert.strictEqual(folklore.sortBy, 'rating');
 
   const goldenEra = applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'golden-era');
   assert.strictEqual(goldenEra.selectedEra, 'Golden Era (1992-2005)');
@@ -195,4 +212,183 @@ test('5. paginateCatalogMovies slices fixed 12-item batches and reports hasMore 
   assert.strictEqual(page2.displayedMovies.length, 15);
   assert.strictEqual(page2.hasMore, false);
   assert.strictEqual(page2.remainingCount, 0);
+});
+
+test('6. Dynamic regional, era, and folklore collections match live movie metadata without hardcoded IDs', () => {
+  const dynamicCatalog = [
+    ...SAMPLE_CATALOG,
+    makeMovie({
+      id: 'lionheart-imported',
+      title: 'Lionheart',
+      releaseYear: 2018,
+      genres: ['Comedy', 'Drama'],
+      languages: ['English', 'Igbo'],
+      synopsis: 'An Igbo business family fights to save their Enugu transport company.',
+      isUserAdded: true,
+    }),
+    makeMovie({
+      id: 'igbo-tagged-film',
+      title: 'Living in Bondage: Breaking Free',
+      releaseYear: 2019,
+      genres: ['Drama'],
+      languages: ['English'],
+      culturalSignificance: 'Modern Igbo cinema milestone rooted in Eastern Nigeria storytelling.',
+    }),
+    makeMovie({
+      id: 'kannywood-film',
+      title: 'Maitatsine Chronicles',
+      releaseYear: 2011,
+      genres: ['Drama'],
+      languages: ['Hausa', 'English'],
+      synopsis: 'A gripping drama from Kano.',
+    }),
+    makeMovie({
+      id: 'kannywood-tagged',
+      title: 'Northern Star',
+      releaseYear: 2022,
+      genres: ['Romance'],
+      languages: ['English'],
+      tags: ['Kannywood', 'Arewa'],
+      synopsis: 'A rising singer navigates fame.',
+    }),
+    makeMovie({
+      id: 'myth-film',
+      title: 'Sango: The Legend',
+      releaseYear: 2001,
+      genres: ['Drama'],
+      languages: ['English'],
+      synopsis: 'In a pre-colonial kingdom, a warrior confronts an ancient deity oracle.',
+    }),
+  ];
+
+  const yorubaMatches = filterAndSortCatalogMovies(dynamicCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'yoruba-heritage'),
+    activeCollection: 'yoruba-heritage',
+  });
+  assert.deepStrictEqual(
+    yorubaMatches.map((m) => m.id),
+    ['saworoide', 'figurine']
+  );
+
+  const igboMatches = filterAndSortCatalogMovies(dynamicCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'igbo-screen'),
+    activeCollection: 'igbo-screen',
+  });
+  assert.deepStrictEqual(
+    igboMatches.map((m) => m.id),
+    ['lionheart-imported', 'igbo-tagged-film']
+  );
+
+  const kannywoodMatches = filterAndSortCatalogMovies(dynamicCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'kannywood-gems'),
+    activeCollection: 'kannywood-gems',
+  });
+  assert.deepStrictEqual(
+    kannywoodMatches.map((m) => m.id),
+    ['kannywood-film', 'kannywood-tagged']
+  );
+
+  const golden2000sMatches = filterAndSortCatalogMovies(dynamicCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'golden-era-2000s'),
+    activeCollection: 'golden-era-2000s',
+  });
+  assert.deepStrictEqual(
+    golden2000sMatches.map((m) => m.id),
+    ['myth-film', 'figurine', 'kannywood-film']
+  );
+
+  const folkloreMatches = filterAndSortCatalogMovies(dynamicCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'folklore-mythology'),
+    activeCollection: 'folklore-mythology',
+  });
+  assert.deepStrictEqual(
+    folkloreMatches.map((m) => m.id),
+    ['saworoide', 'myth-film']
+  );
+});
+
+test('7. Metadata normalization, string releaseYear coercion, false-positive prevention, and immutability', () => {
+  const edgeCatalog = [
+    makeMovie({
+      id: 'string-fields-yoruba',
+      title: 'Oluronbi',
+      releaseYear: '2006',
+      language: 'Yoruba, English',
+      languages: undefined,
+      genres: 'Drama, Epic',
+      tags: 'Yoruba Heritage, Orisha',
+      region: 'South-West',
+      synopsis: 'A tale rooted in Yoruba folklore and ancestral vows.',
+    }),
+    makeMovie({
+      id: 'kannywood-region',
+      title: 'Gida',
+      releaseYear: '2012',
+      languages: ['ENGLISH'],
+      region: 'Kannywood / Northern Nigeria',
+      tags: ['HAUSA'],
+      synopsis: 'A family drama.',
+    }),
+    makeMovie({
+      id: 'modern-false-positive-test',
+      title: 'Ikoyi High Spirits',
+      releaseYear: 2024,
+      languages: ['English'],
+      genres: ['Comedy'],
+      tags: ['Modern Lagos'],
+      synopsis:
+        'A socialite in high spirits builds a business kingdom and dreams of a palace wedding with a weekend warrior.',
+    }),
+    makeMovie({
+      id: 'igbo-upper',
+      title: 'Osuofia Returns',
+      releaseYear: '2000',
+      languages: ['IGBO', 'English'],
+      genres: ['Comedy'],
+      synopsis: 'A comedy classic.',
+    }),
+  ];
+
+  const snapshotBefore = edgeCatalog.map((m) => m.id);
+
+  const yoruba = filterAndSortCatalogMovies(edgeCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'yoruba-heritage'),
+    activeCollection: 'yoruba-heritage',
+  });
+  assert.deepStrictEqual(yoruba.map((m) => m.id), ['string-fields-yoruba']);
+
+  const kannywood = filterAndSortCatalogMovies(edgeCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'kannywood-gems'),
+    activeCollection: 'kannywood-gems',
+  });
+  assert.deepStrictEqual(kannywood.map((m) => m.id), ['kannywood-region']);
+
+  const golden2000s = filterAndSortCatalogMovies(edgeCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'golden-era-2000s'),
+    activeCollection: 'golden-era-2000s',
+  });
+  assert.deepStrictEqual(
+    golden2000s.map((m) => m.id),
+    ['igbo-upper', 'string-fields-yoruba', 'kannywood-region']
+  );
+
+  // Combined filters: Golden Era (2000-2012) + Igbo language dropdown
+  const combined = filterAndSortCatalogMovies(edgeCatalog, {
+    filterState: {
+      ...applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'golden-era-2000s'),
+      selectedLanguage: 'Igbo',
+    },
+    activeCollection: 'golden-era-2000s',
+  });
+  assert.deepStrictEqual(combined.map((m) => m.id), ['igbo-upper']);
+
+  // Folklore strict matching rejects modern story with loose words ("kingdom", "palace", "spirits", "warrior")
+  const folklore = filterAndSortCatalogMovies(edgeCatalog, {
+    filterState: applyCollectionFilterUpdate(INITIAL_FILTER_STATE, 'folklore-mythology'),
+    activeCollection: 'folklore-mythology',
+  });
+  assert.deepStrictEqual(folklore.map((m) => m.id), ['string-fields-yoruba']);
+
+  // Underlying catalog array was not mutated
+  assert.deepStrictEqual(edgeCatalog.map((m) => m.id), snapshotBefore);
 });
